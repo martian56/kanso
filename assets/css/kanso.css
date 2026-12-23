@@ -2576,3 +2576,234 @@ dialog::backdrop {
     gap: 3px;
     color: var(--text-tertiary);
 }
+
+.form-card,
+.settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    background: var(--bg-secondary);
+    border: 0.8px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.field-grid-name {
+    grid-template-columns: minmax(0, 1fr) 120px;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.form-actions .switch {
+    margin-right: auto;
+}
+
+.onboarding {
+    margin-bottom: 22px;
+}
+
+.onboarding h1,
+.settings-title {
+    margin-bottom: 8px;
+    font-size: 24px;
+    letter-spacing: -0.015em;
+}
+
+.settings-subtitle {
+    margin: 32px 0 12px;
+    font-size: 15px;
+}
+
+.settings-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.swatch {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    background: var(--swatch);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.swatch:hover {
+    transform: scale(1.1);
+}
+
+.swatch input {
+    position: absolute;
+    opacity: 0;
+}
+
+.swatch:has(input:checked) {
+    box-shadow: 0 0 0 2px var(--bg-secondary), 0 0 0 4px var(--swatch);
+}
+
+.swatch:has(input:focus-visible) {
+    outline: 1px solid var(--text-primary);
+    outline-offset: 5px;
+}
+
+.swatches-sm .swatch {
+    width: 18px;
+    height: 18px;
+}
+
+.danger-zone {
+    margin-top: 32px;
+    padding: 20px 22px;
+    border: 0.8px solid rgb(235 87 87 / 0.3);
+    border-radius: var(--radius-lg);
+}
+
+.danger-zone h2 {
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.inline-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.inline-form input {
+    max-width: 160px;
+}
+
+.label-create,
+.label-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    background: var(--bg-secondary);
+    border: 0.8px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+}
+
+.label-create input[type="text"],
+.label-edit input[type="text"] {
+    flex: 1;
+    min-width: 180px;
+}
+
+.label-edit {
+    margin: 0;
+    padding: 4px 0;
+    background: transparent;
+    border: 0;
+}
+
+.data-table tr.is-editing:hover {
+    background: transparent;
+}
+
+.insight-filters {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: var(--bg-secondary);
+    border: 0.8px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+}
+
+.insight-filters input,
+.insight-filters select {
+    min-height: 30px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: 12.5px;
+}
+
+.insight-filter-actions {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 1px;
+}
+
+.meter {
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+    background: var(--bg-control);
+    border-radius: var(--radius-pill);
+}
+
+.meter span {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    background: var(--c, var(--accent));
+    border-radius: inherit;
+}
+
+.meter-inline {
+    display: inline-block;
+    width: 120px;
+    margin: 0 10px 0 0;
+    vertical-align: middle;
+}
+
+.meter-value {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.chart-grid .panel {
+    margin: 0;
+}
+
+.chart-wide {
+    grid-column: 1 / -1;
+}
+
+.chart-box {
+    position: relative;
+    height: 240px;
+}
+
+.chart-box-lg {
+    height: 280px;
+}
+
+.settings-card {
+    gap: 0;
+    padding: 0 20px;
+}
