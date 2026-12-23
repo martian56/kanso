@@ -3509,3 +3509,238 @@ button.status-toggle:hover {
         min-width: 0;
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.avatar {
+    --avatar-size: 22px;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    overflow: hidden;
+    background: linear-gradient(140deg, var(--avatar-from, #5e6ad2), var(--avatar-to, #8f7cf0));
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.18);
+}
+
+.avatar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.settings-card-spaced {
+    margin-top: 16px;
+}
+
+.avatar-field {
+    margin: 0;
+    padding: 16px 0;
+    border: 0;
+    border-bottom: 0;
+}
+
+.avatar-field legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 14px;
+    padding: 0;
+}
+
+.avatar-picker {
+    display: grid;
+    grid-template-columns: repeat(8, 40px);
+    gap: 12px;
+    clear: both;
+}
+
+.avatar-option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.12s var(--ease);
+}
+
+.avatar-option:hover {
+    transform: translateY(-1px) scale(1.05);
+}
+
+.avatar-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.avatar-option:has(input:checked) {
+    box-shadow: 0 0 0 2px var(--bg-secondary), 0 0 0 4px var(--accent);
+}
+
+.avatar-option:has(input:focus-visible) {
+    outline: 1px solid var(--text-primary);
+    outline-offset: 6px;
+}
+
+@media (max-width: 640px) {
+    .avatar-picker {
+        grid-template-columns: repeat(auto-fill, 40px);
+    }
+}
+
+details.menu[open] {
+    z-index: 40;
+}
+
+.issue-row:has(details[open]),
+.board-card:has(details[open]),
+.group-header:has(details[open]) {
+    z-index: 30;
+}
+
+.menu-panel {
+    min-width: 240px;
+}
+
+.menu-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -4px -4px 4px;
+    padding: 0 12px;
+    height: 40px;
+    border-bottom: 0.8px solid var(--border-popover);
+}
+
+.menu-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: transparent;
+    border: 0;
+    outline: none;
+}
+
+.menu-search input::placeholder {
+    color: var(--text-tertiary);
+}
+
+.menu-search kbd {
+    background: var(--bg-control);
+}
+
+.menu-item[hidden],
+.submenu[hidden] {
+    display: none;
+}
+
+.menu-panel > .menu-item,
+.menu-panel > form > .menu-item {
+    height: 32px;
+}
+
+.submenu {
+    position: relative;
+}
+
+.submenu > summary {
+    list-style: none;
+}
+
+.submenu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.submenu[open] > summary {
+    color: var(--text-primary);
+    background: var(--bg-control);
+}
+
+.submenu > .submenu-panel {
+    top: -5px;
+    right: calc(100% + 6px);
+    left: auto;
+    min-width: 220px;
+}
+
+.menu-arrow {
+    margin-left: auto;
+    color: var(--text-quaternary);
+}
+
+.menu-count {
+    min-width: 18px;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 17px;
+    text-align: center;
+    color: var(--accent-text);
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+}
+
+.menu-count + .menu-arrow {
+    margin-left: 6px;
+}
+
+.menu-checkbox {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: transparent;
+    border: 1px solid var(--border-popover);
+    border-radius: 4px;
+    transition: background-color 0.1s, border-color 0.1s;
+}
+
+.menu-checkbox.is-round {
+    border-radius: 50%;
+}
+
+.menu-checkbox.is-checked {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.menu-item:hover .menu-checkbox:not(.is-checked) {
+    border-color: var(--text-quaternary);
+}
+
+.date-range {
+    padding: 6px 8px 8px;
+}
+
+.date-range-field {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.date-range-field input {
+    min-height: 28px;
+    font-size: 12px;
+}
