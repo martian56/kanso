@@ -260,3 +260,37 @@ INSERT INTO statuses (id, name, category, color, position) VALUES
     (4, 'In Review', 'started', '#4cb782', 4),
     (5, 'Done', 'completed', '#5e6ad2', 5),
     (6, 'Canceled', 'canceled', '#95959f', 6);
+
+INSERT INTO priorities (id, name, position) VALUES
+    (0, 'No priority', 5),
+    (1, 'Urgent', 1),
+    (2, 'High', 2),
+    (3, 'Medium', 3),
+    (4, 'Low', 4);
+
+INSERT INTO roles (id, slug, name, description) VALUES
+    (1, 'admin', 'Admin', 'Manages the workspace, its members and all of its data.'),
+    (2, 'member', 'Member', 'Creates and edits projects, issues and labels.'),
+    (3, 'viewer', 'Viewer', 'Reads issues, boards and insights without changing them.');
+
+INSERT INTO permissions (id, slug, description) VALUES
+    (1, 'issues.view', 'View issues, boards and the dashboard'),
+    (2, 'issues.create', 'Create issues and sub-issues'),
+    (3, 'issues.update', 'Edit issues, change status, priority, assignee, labels and due dates'),
+    (4, 'issues.delete', 'Archive and delete issues'),
+    (5, 'comments.create', 'Comment on issues'),
+    (6, 'projects.manage', 'Create, edit and delete projects'),
+    (7, 'labels.manage', 'Create, edit and delete labels'),
+    (8, 'insights.view', 'View insights and charts'),
+    (9, 'export.data', 'Export issues to CSV and print summaries'),
+    (10, 'members.manage', 'Invite members, change their roles and remove them'),
+    (11, 'workspace.manage', 'Rename the workspace and delete it');
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 1, id FROM permissions;
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 2, id FROM permissions WHERE slug NOT IN ('members.manage', 'workspace.manage');
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT 3, id FROM permissions WHERE slug IN ('issues.view', 'insights.view', 'export.data');
