@@ -3744,3 +3744,235 @@ details.menu[open] {
     min-height: 28px;
     font-size: 12px;
 }
+
+.property-date {
+    position: relative;
+    cursor: pointer;
+}
+
+
+
+
+.menu-item .menu-check {
+    visibility: hidden;
+}
+
+.menu-item.is-selected .menu-check {
+    visibility: visible;
+}
+
+.menu-search input:focus,
+.search-field input:focus,
+.admin-search input:focus,
+.palette-input:focus,
+.inline-create input:focus,
+.comment-form textarea:focus,
+.title-input:focus,
+.description-input:focus,
+.issue-title-input:focus,
+.issue-description-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.filter-panel {
+    max-height: none;
+    overflow: visible;
+}
+
+.menu-item .menu-checkbox .icon {
+    color: inherit;
+}
+
+.ui-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ui-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 0;
+    transition: background-color 0.12s var(--ease), color 0.12s var(--ease), border-color 0.12s;
+}
+
+.ui-trigger:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.ui-trigger .icon {
+    flex-shrink: 0;
+}
+
+.ui-trigger > .icon:last-child {
+    margin-left: auto;
+    color: var(--text-quaternary);
+}
+
+.ui-trigger-icon,
+.ui-option-icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.ui-trigger-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ui-trigger-text.is-placeholder {
+    color: var(--text-tertiary);
+}
+
+.ui-field {
+    width: 100%;
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 0.8px solid var(--border-tertiary);
+    border-radius: var(--radius);
+}
+
+.ui-field:hover {
+    border-color: var(--border-popover);
+}
+
+.ui-field.is-open,
+.ui-field:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    outline: none;
+}
+
+.chip-button.ui-trigger {
+    border: 0.8px solid transparent;
+}
+
+.chip-button.ui-trigger:hover,
+.chip-button.is-open {
+    color: var(--text-primary);
+    background: lch(21% 1.2 272);
+}
+
+.property-button.ui-trigger {
+    width: calc(100% + 8px);
+    background: transparent;
+}
+
+.property-button.ui-trigger:hover,
+.property-button.is-open {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+}
+
+.property-date.is-overdue .ui-trigger {
+    color: #f07575;
+}
+
+.property-date.is-today .ui-trigger {
+    color: var(--warning);
+}
+
+.menu-panel.popover {
+    position: fixed;
+    right: auto;
+    bottom: auto;
+    z-index: 500;
+    max-height: min(60vh, 360px);
+    overflow-y: auto;
+}
+
+.menu-meta {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.menu-meta + .menu-check {
+    margin-left: 6px;
+}
+
+.ui-date-panel {
+    width: 264px;
+    padding: 4px;
+}
+
+.ui-date-quick {
+    margin: 0 -4px 6px;
+    padding: 0 4px 4px;
+    border-bottom: 0.8px solid var(--border-popover);
+}
+
+.ui-date-quick .menu-item {
+    height: 30px;
+}
+
+.ui-date-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 6px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.ui-date-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    padding: 0 2px 4px;
+}
+
+.ui-weekday {
+    padding: 4px 0;
+    font-size: 11px;
+    text-align: center;
+    color: var(--text-quaternary);
+}
+
+.ui-day {
+    height: 32px;
+    padding: 0;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-day:hover,
+.ui-day:focus-visible {
+    color: var(--text-primary);
+    background: var(--bg-control);
+    outline: none;
+}
+
+.ui-day.is-today {
+    color: var(--accent-hover);
+    font-weight: 600;
+}
+
+.ui-day.is-selected {
+    color: var(--accent-text);
+    background: var(--accent);
+}
+
+.confirm-dialog {
+    width: min(420px, calc(100vw - 32px));
+    margin-top: 20vh;
+}
