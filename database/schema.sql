@@ -148,3 +148,69 @@ CREATE TABLE priorities (
     PRIMARY KEY (id),
     UNIQUE KEY uq_priorities_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE projects (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    workspace_id INT UNSIGNED NOT NULL,
+    name VARCHAR(60) NOT NULL,
+    identifier VARCHAR(5) NOT NULL,
+    color CHAR(7) NOT NULL,
+    description VARCHAR(255) NULL,
+    next_number INT UNSIGNED NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_projects_tenant (id, workspace_id),
+    UNIQUE KEY uq_projects_identifier (workspace_id, identifier),
+    UNIQUE KEY uq_projects_name (workspace_id, name),
+    CONSTRAINT fk_projects_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE labels (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    workspace_id INT UNSIGNED NOT NULL,
+    name VARCHAR(40) NOT NULL,
+    color CHAR(7) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_labels_tenant (id, workspace_id),
+    UNIQUE KEY uq_labels_name (workspace_id, name),
+    CONSTRAINT fk_labels_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE issues (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    workspace_id INT UNSIGNED NOT NULL,
+    project_id INT UNSIGNED NOT NULL,
+    number INT UNSIGNED NOT NULL,
+    parent_id INT UNSIGNED NULL,
+    creator_id INT UNSIGNED NULL,
+    assignee_id INT UNSIGNED NULL,
+    title VARCHAR(200) NOT NULL,
+    description TEXT NULL,
+    status_id TINYINT UNSIGNED NOT NULL,
+    priority_id TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    due_date DATE NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    completed_at DATETIME NULL,
+    archived_at DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_issues_tenant (id, workspace_id),
+    UNIQUE KEY uq_issues_number (project_id, number),
+    KEY ix_issues_workspace (workspace_id, archived_at),
+    KEY ix_issues_parent (parent_id),
+    KEY ix_issues_assignee (assignee_id),
+    KEY ix_issues_creator (creator_id),
+    KEY ix_issues_status (status_id),
+    KEY ix_issues_priority (priority_id),
+    KEY ix_issues_due (due_date),
+    KEY ix_issues_created (created_at),
+    KEY ix_issues_completed (completed_at),
+    CONSTRAINT fk_issues_project FOREIGN KEY (project_id, workspace_id) REFERENCES projects (id, workspace_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_issues_parent FOREIGN KEY (parent_id) REFERENCES issues (id) ON DELETE SET NULL,
+    CONSTRAINT fk_issues_creator FOREIGN KEY (creator_id) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT fk_issues_assignee FOREIGN KEY (assignee_id) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT fk_issues_status FOREIGN KEY (status_id) REFERENCES statuses (id),
+    CONSTRAINT fk_issues_priority FOREIGN KEY (priority_id) REFERENCES priorities (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
