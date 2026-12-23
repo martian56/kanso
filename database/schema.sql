@@ -214,3 +214,49 @@ CREATE TABLE issues (
     CONSTRAINT fk_issues_status FOREIGN KEY (status_id) REFERENCES statuses (id),
     CONSTRAINT fk_issues_priority FOREIGN KEY (priority_id) REFERENCES priorities (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE issue_labels (
+    workspace_id INT UNSIGNED NOT NULL,
+    issue_id INT UNSIGNED NOT NULL,
+    label_id INT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (issue_id, label_id),
+    KEY ix_issue_labels_label (label_id),
+    CONSTRAINT fk_issue_labels_issue FOREIGN KEY (issue_id, workspace_id) REFERENCES issues (id, workspace_id) ON DELETE CASCADE,
+    CONSTRAINT fk_issue_labels_label FOREIGN KEY (label_id, workspace_id) REFERENCES labels (id, workspace_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE comments (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    issue_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    body TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY ix_comments_issue (issue_id, created_at),
+    CONSTRAINT fk_comments_issue FOREIGN KEY (issue_id) REFERENCES issues (id) ON DELETE CASCADE,
+    CONSTRAINT fk_comments_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE activities (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    issue_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    action VARCHAR(20) NOT NULL,
+    old_value VARCHAR(255) NULL,
+    new_value VARCHAR(255) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY ix_activities_issue (issue_id, created_at),
+    KEY ix_activities_created (created_at),
+    CONSTRAINT fk_activities_issue FOREIGN KEY (issue_id) REFERENCES issues (id) ON DELETE CASCADE,
+    CONSTRAINT fk_activities_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO statuses (id, name, category, color, position) VALUES
+    (1, 'Backlog', 'backlog', '#95959f', 1),
+    (2, 'Todo', 'unstarted', '#e2e2e5', 2),
+    (3, 'In Progress', 'started', '#f0bf00', 3),
+    (4, 'In Review', 'started', '#4cb782', 4),
+    (5, 'Done', 'completed', '#5e6ad2', 5),
+    (6, 'Canceled', 'canceled', '#95959f', 6);
