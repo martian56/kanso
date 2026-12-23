@@ -1,0 +1,61 @@
+name: Deploy to Ufazien
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy kanso.ufazien.com
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    environment:
+      name: production
+      url: https://kanso.ufazien.com
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install ufazien package
+        run: pip install ufazien-cli==0.3.2
+
+      - name: Write production configuration
+        env:
+          KANSO_ENV: ${{ secrets.KANSO_ENV }}
+        run: |
+          if [ -z "$KANSO_ENV" ]; then
+            echo "The KANSO_ENV secret is not set" >&2
+            exit 1
+          fi
+          printf '%s\n' "$KANSO_ENV" > .env
+
+      - name: Deploy to Ufazien
+        env:
+          UFAZIEN_HOSTING_EMAIL: ${{ secrets.UFAZIEN_HOSTING_EMAIL }}
+          UFAZIEN_HOSTING_PASSWORD: ${{ secrets.UFAZIEN_HOSTING_PASSWORD }}
+        run: python deploy.py
+
+      - name: Check the live site
+        run: |
+          sleep 20
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://kanso.ufazien.com/?r=login")
+          echo "login -> $code"
+          test "$code" = 200
