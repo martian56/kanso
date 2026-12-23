@@ -166,18 +166,25 @@ The full schema is in [`database/schema.sql`](database/schema.sql).
 
 ## Tests and CI
 
+There are three test suites, written in plain PHP with no framework:
+
 ```bash
-php tests/isolation.php
+php tests/unit.php                          # no database needed
+php tests/isolation.php                     # needs the database
+php tests/http.php http://127.0.0.1:8100    # needs the app running with the demo data
 ```
 
-This creates two workspaces with their own users, projects, labels and issues, then checks 27 ways one could leak into the other: reading, updating and labelling across workspaces, switching into a workspace you're not a member of, and foreign keys that should refuse cross-workspace rows. It cleans up after itself.
+- **unit.php** covers the parts that don't touch the database: `.env` parsing, the router (parameters, 405s, rejected paths), request parsing, issue filters (unknown or malicious values fall back to safe defaults, and SQL in the sort parameter never reaches `ORDER BY`), date labels and HTML escaping.
+- **isolation.php** creates two workspaces with their own users, projects, labels and issues, then checks 27 ways one could leak into the other, down to the foreign keys that refuse cross-workspace rows. It cleans up after itself.
+- **http.php** drives the running app like a browser: guests are redirected, POSTs without a valid CSRF token get a 419, wrong passwords and duplicate emails are refused, logins are throttled after 5 failures, a new account can't open the demo workspace's issues, issue titles with `<script>` are escaped, and an issue goes through creation, comments, CSV export, archive and delete.
 
 [GitHub Actions](.github/workflows/ci.yml) runs on every push and pull request:
 
 1. syntax check of every PHP file on PHP 8.2, 8.3 and 8.4
-2. a fresh MySQL 8, the schema and the demo data
-3. the isolation tests
-4. a smoke test that starts the app, logs in as the demo user and opens each main page
+2. the unit tests
+3. a fresh MySQL 8 with the schema and the demo data
+4. the isolation tests
+5. the app started with PHP's built-in server, then the HTTP tests against it
 
 ## Deployment
 
