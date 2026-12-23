@@ -3272,3 +3272,240 @@ button.status-toggle:hover {
         display: none;
     }
 }
+
+@media (max-width: 860px) {
+    .shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 100;
+        width: 280px;
+        padding-left: 10px;
+        border-right: 0.8px solid var(--border-secondary);
+        transform: translateX(-100%);
+        transition: transform 0.22s var(--ease);
+    }
+
+    .sidebar.is-open {
+        transform: none;
+        box-shadow: var(--shadow-modal);
+    }
+
+    .sidebar-scrim:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: lch(0 0 0 / 0.5);
+    }
+
+    .sidebar-toggle {
+        display: inline-grid;
+        margin-left: -8px;
+    }
+
+    .main {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .page-header {
+        padding-left: 12px;
+    }
+
+    .split,
+    .chart-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .issue-page {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .issue-main {
+        overflow: visible;
+        padding: 24px 18px 32px;
+    }
+
+    .issue-sidebar {
+        order: -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 14px 22px;
+        padding: 16px 18px;
+        overflow: visible;
+        border-left: 0;
+        border-bottom: 0.8px solid var(--border-primary);
+    }
+
+    .property-dates {
+        width: 100%;
+    }
+
+    .inbox {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inbox-preview {
+        display: none;
+    }
+
+    .inbox:has(.preview) .inbox-list {
+        display: none;
+    }
+
+    .inbox:has(.preview) .inbox-preview {
+        display: block;
+    }
+
+    .page-content {
+        padding: 20px 16px 40px;
+    }
+
+    .search-field input {
+        width: 110px;
+    }
+
+    .menu-panel-wide {
+        width: min(420px, calc(100vw - 24px));
+    }
+}
+
+@media (max-width: 640px) {
+    .hide-sm {
+        display: none;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats .stat:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .status-counts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .insight-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .insight-filter-actions {
+        grid-column: 1 / -1;
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+
+    .toolbar-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .search-field {
+        flex: 1;
+    }
+
+    .search-field input {
+        width: 100%;
+    }
+
+    .issue-row {
+        height: auto;
+        min-height: 52px;
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        row-gap: 4px;
+    }
+
+    .issue-title {
+        flex-basis: calc(100% - 140px);
+    }
+
+    .issue-meta {
+        width: 100%;
+        padding-left: 36px;
+        overflow-x: auto;
+    }
+
+    .issue-date {
+        margin-left: auto;
+    }
+
+    .issue-row + .issue-row {
+        box-shadow: 0 -0.5px 0 var(--border-secondary);
+    }
+
+    .board-column {
+        flex-basis: 85vw;
+    }
+
+    .field-grid,
+    .filter-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field-grid-name {
+        grid-template-columns: minmax(0, 1fr) 100px;
+    }
+
+    .settings-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .settings-row input {
+        max-width: none;
+    }
+
+    .settings-row-end {
+        align-items: flex-end;
+    }
+
+    .modal,
+    .palette {
+        margin-top: 8vh;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+    }
+
+    .palette-footer {
+        display: none;
+    }
+
+    .role-list li {
+        grid-template-columns: 100px minmax(0, 1fr) auto;
+    }
+
+    .role-list .muted {
+        font-size: 12px;
+    }
+
+    .toasts {
+        right: 12px;
+        left: 12px;
+        align-items: stretch;
+    }
+
+    .summary-filters .field-inline {
+        flex: 1 1 140px;
+    }
+
+    .field-inline input,
+    .field-inline select {
+        width: 100%;
+        min-width: 0;
+    }
+}
