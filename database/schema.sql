@@ -98,3 +98,53 @@ CREATE TABLE workspaces (
     KEY ix_workspaces_creator (created_by),
     CONSTRAINT fk_workspaces_creator FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workspace_members (
+    workspace_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    role_id TINYINT UNSIGNED NOT NULL,
+    joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (workspace_id, user_id),
+    KEY ix_workspace_members_user (user_id),
+    KEY ix_workspace_members_role (role_id),
+    CONSTRAINT fk_workspace_members_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE,
+    CONSTRAINT fk_workspace_members_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_workspace_members_role FOREIGN KEY (role_id) REFERENCES roles (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workspace_invitations (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    workspace_id INT UNSIGNED NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    role_id TINYINT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    invited_by INT UNSIGNED NULL,
+    expires_at DATETIME NOT NULL,
+    accepted_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_workspace_invitations_token (token_hash),
+    KEY ix_workspace_invitations_email (email),
+    KEY ix_workspace_invitations_workspace (workspace_id),
+    CONSTRAINT fk_workspace_invitations_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE,
+    CONSTRAINT fk_workspace_invitations_role FOREIGN KEY (role_id) REFERENCES roles (id),
+    CONSTRAINT fk_workspace_invitations_inviter FOREIGN KEY (invited_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE statuses (
+    id TINYINT UNSIGNED NOT NULL,
+    name VARCHAR(30) NOT NULL,
+    category ENUM('backlog', 'unstarted', 'started', 'completed', 'canceled') NOT NULL,
+    color CHAR(7) NOT NULL,
+    position TINYINT UNSIGNED NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_statuses_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE priorities (
+    id TINYINT UNSIGNED NOT NULL,
+    name VARCHAR(20) NOT NULL,
+    position TINYINT UNSIGNED NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_priorities_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
