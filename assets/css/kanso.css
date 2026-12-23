@@ -1872,3 +1872,236 @@ a.stat:hover {
     border: 0.8px solid var(--border-secondary);
     border-radius: var(--radius);
 }
+
+.issue-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.issue-title-input,
+.issue-description-input {
+    min-height: 0;
+    padding: 4px 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    resize: none;
+    overflow: hidden;
+}
+
+.issue-title-input:focus,
+.issue-description-input:focus {
+    box-shadow: none;
+}
+
+.issue-title-input {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+.issue-description-input {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.issue-title-static {
+    font-size: 24px;
+    letter-spacing: -0.01em;
+}
+
+.issue-description-static {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.sub-issues {
+    margin-top: 28px;
+    padding-bottom: 24px;
+    border-bottom: 0.8px solid var(--border-secondary);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.section-header h2 {
+    font-size: 15px;
+}
+
+.sub-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.sub-issue-list {
+    margin: 0 -10px 6px;
+}
+
+.sub-issue-list .issue-row {
+    height: 38px;
+}
+
+.inline-create {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 4px;
+    border-radius: var(--radius);
+}
+
+.inline-create input {
+    flex: 1;
+    min-height: 28px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.inline-create input:focus {
+    box-shadow: none;
+}
+
+.inline-create button {
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+.inline-create:focus-within button {
+    opacity: 1;
+}
+
+.inline-create:focus-within {
+    background: var(--bg-secondary);
+}
+
+.activity {
+    margin-top: 28px;
+}
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 16px;
+}
+
+.timeline-event {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding-left: 6px;
+    font-size: 12.5px;
+    color: var(--text-tertiary);
+}
+
+.timeline-event strong {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.timeline-dot {
+    color: var(--text-quaternary);
+}
+
+.timeline-comment {
+    margin: 8px 0;
+    padding: 12px 16px;
+    background: var(--bg-tertiary);
+    border: 0.8px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.comment-header strong {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.comment-header time {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.comment-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.comment-form {
+    padding: 12px 14px 10px;
+    background: var(--bg-tertiary);
+    border: 0.8px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+    transition: border-color 0.12s;
+}
+
+.comment-form:focus-within {
+    border-color: var(--border-popover);
+}
+
+.comment-form textarea {
+    min-height: 40px;
+    padding: 0;
+    font-size: 14px;
+    background: transparent;
+    border: 0;
+    resize: none;
+}
+
+.comment-form textarea:focus {
+    box-shadow: none;
+}
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.issue-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 28px 20px;
+    overflow-y: auto;
+    border-left: 0.8px solid var(--border-primary);
+}
+
+.property-heading {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+
+.property {
+    margin-bottom: 2px;
+}
