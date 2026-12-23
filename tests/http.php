@@ -26,8 +26,8 @@ $t->same('a POST with a forged CSRF token is refused', 419, $guest->post('login'
 $t->section('Logging in');
 $wrong = new Browser($base);
 $t->check('a wrong password goes back to the login page', $redirectsTo($wrong->login('demo@kanso.test', 'wrong-password'), 'login'));
-$t->check('after a wrong password the dashboard is still closed', $redirectsTo($wrong->get('dashboard'), 'login'));
 $t->check('the error message is shown', str_contains($wrong->get('login')['body'], 'The email or password is incorrect.'));
+$t->check('after a wrong password the dashboard is still closed', $redirectsTo($wrong->get('dashboard'), 'login'));
 
 $demo = new Browser($base);
 $t->check('the demo user can log in', $redirectsTo($demo->login('demo@kanso.test', 'KansoDemo2026'), 'dashboard'));
@@ -52,14 +52,15 @@ $registered = $newcomer->post('register', [
     'password' => 'NewcomerPass1',
     'password_confirmation' => 'NewcomerPass1',
 ], 'register');
-$t->check('registering logs the user in', $redirectsTo($registered, 'dashboard'));
-$t->check('the new user gets their own workspace', str_contains($newcomer->get('dashboard')['body'], 'Newcomer space'));
-$t->check('a duplicate email is refused', $redirectsTo($newcomer->post('register', [
+$t->check('registering logs the user in and asks for a first project', $redirectsTo($registered, 'projects/new'));
+$t->check('an empty workspace sends the dashboard to the first project form', $redirectsTo($newcomer->get('dashboard'), 'projects/new'));
+$t->check('the new user gets their own workspace', str_contains($newcomer->get('projects/new')['body'], 'Newcomer space'));
+$t->check('a duplicate email is refused', $redirectsTo((new Browser($base))->post('register', [
     'name' => 'Copy',
     'email' => 'demo@kanso.test',
     'password' => 'Whatever123',
     'password_confirmation' => 'Whatever123',
-], 'register'), 'dashboard') === false);
+], 'register'), 'register'));
 $t->same('the newcomer cannot open an issue of the demo workspace', 404, $newcomer->get('issue/STU-2')['status']);
 $t->same('the newcomer is not a platform admin', 403, $newcomer->get('admin')['status']);
 $t->check('the demo issues do not appear in the newcomer\'s list', !str_contains($newcomer->get('issues')['body'], 'Final project: Kanso task manager'));
@@ -116,8 +117,8 @@ for ($i = 0; $i < 5; $i++) {
     $throttled->login("newcomer-{$suffix}@kanso.test", 'wrong-password');
 }
 $throttled->login("newcomer-{$suffix}@kanso.test", 'NewcomerPass1');
-$t->check('after 5 failures even the right password is refused', $redirectsTo($throttled->get('dashboard'), 'login'));
 $t->check('the user is told to wait', str_contains($throttled->get('login')['body'], 'Too many failed attempts'));
+$t->check('after 5 failures even the right password is refused', $redirectsTo($throttled->get('dashboard'), 'login'));
 
 $t->section('Logging out');
 $t->check('logging out redirects', in_array($demo->post('logout', [], 'dashboard')['status'], [302, 303], true));
