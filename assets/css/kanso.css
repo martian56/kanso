@@ -697,3 +697,236 @@ code {
     font-size: 12px;
     color: var(--text-tertiary);
 }
+
+.filter-clear:hover {
+    color: var(--text-primary);
+}
+
+details.menu {
+    position: relative;
+}
+
+details.menu > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+details.menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 60;
+    min-width: 220px;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    padding: 4px;
+    background: var(--bg-popover);
+    border: 0.8px solid var(--border-popover);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
+    animation: pop-in 0.12s var(--ease);
+}
+
+.toolbar-actions .menu-panel,
+.page-header-actions .menu-panel,
+.menu-panel-right {
+    right: 0;
+    left: auto;
+}
+
+.menu-panel-wide {
+    width: 420px;
+    padding: 12px;
+}
+
+.workspace-menu > .menu-panel {
+    min-width: 290px;
+}
+
+.menu-item kbd,
+.menu-item .menu-item-label {
+    white-space: nowrap;
+}
+
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+}
+
+.menu-heading {
+    padding: 6px 8px 6px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 450;
+    text-align: left;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible,
+.menu-item.is-active {
+    color: var(--text-primary);
+    background: var(--bg-control);
+    outline: none;
+}
+
+.menu-item .icon {
+    color: var(--text-tertiary);
+}
+
+.menu-item kbd {
+    margin-left: auto;
+    background: transparent;
+}
+
+.menu-item-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.menu-item .menu-check {
+    color: var(--text-secondary);
+}
+
+.menu-item.is-danger {
+    color: var(--danger);
+}
+
+.menu-item.is-danger .icon {
+    color: var(--danger);
+}
+
+.menu-check-item input {
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.menu-separator {
+    height: 1px;
+    margin: 4px -4px;
+    background: var(--border-popover);
+}
+
+.menu-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 8px 4px 2px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border-popover);
+}
+
+.filter-panel fieldset {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.filter-panel legend,
+.field > span,
+.field legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+
+.check-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.check-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    border: 0.8px solid var(--border-tertiary);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: background-color 0.1s, border-color 0.1s;
+}
+
+.check-pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.check-pill:hover {
+    background: var(--bg-hover);
+}
+
+.check-pill:has(input:checked) {
+    color: var(--text-primary);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.check-pill:has(input:focus-visible) {
+    outline: 1px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.field > label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+
+:where(input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"], input[type="number"], select, textarea) {
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 0.8px solid var(--border-tertiary);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.12s, box-shadow 0.12s;
+}
