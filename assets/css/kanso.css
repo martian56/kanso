@@ -4212,3 +4212,210 @@ button.role-toggle:hover {
     flex: 1;
     min-width: 0;
 }
+
+.property-date > .ui-trigger {
+    width: calc(100% + 8px);
+}
+
+:root {
+    --scrollbar-size: 10px;
+    --scrollbar-thumb: lch(27% 1.5 272);
+    --scrollbar-thumb-hover: lch(37% 1.5 272);
+    --scrollbar-thumb-active: lch(45% 1.5 272);
+}
+
+::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+    background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    min-width: 40px;
+    background-color: var(--scrollbar-thumb);
+    background-clip: content-box;
+    border: 3px solid transparent;
+    border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+    border-width: 2px;
+}
+
+::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+    border-width: 2px;
+}
+
+::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.menu-panel::-webkit-scrollbar,
+.palette-results::-webkit-scrollbar {
+    width: 8px;
+}
+
+.menu-panel::-webkit-scrollbar-thumb,
+.palette-results::-webkit-scrollbar-thumb {
+    border-width: 2px;
+    background-color: lch(28% 1.5 272);
+}
+
+@supports (-moz-appearance: none) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .tabs {
+        scrollbar-width: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .data-table-stack,
+    .data-table-stack tbody {
+        display: block;
+    }
+
+    .data-table-stack thead {
+        display: none;
+    }
+
+    .data-table-stack tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+        padding: 12px 2px;
+        border-bottom: 0.5px solid var(--border-secondary);
+    }
+
+    .data-table-stack tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .data-table-stack td:not(.hide-md) {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+
+    .data-table-stack td.issue-id {
+        min-width: 0;
+    }
+
+    .data-table-stack td.cell-title {
+        flex: 1 1 calc(100% - 80px);
+        min-width: 0;
+    }
+
+    .data-table-stack .table-link {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .data-table-stack td:last-child:not(.table-empty) {
+        margin-left: auto;
+    }
+
+    .data-table-stack td.cell-due:has(.muted) {
+        display: none;
+    }
+
+    .data-table-stack td.table-empty {
+        flex: 1;
+    }
+
+    .table-wrap:has(> .data-table-stack) {
+        overflow-x: visible;
+    }
+}
+
+@media (max-width: 640px) {
+    .data-table:not(.matrix),
+    .data-table:not(.matrix) tbody {
+        display: block;
+    }
+
+    .data-table:not(.matrix) thead {
+        display: none;
+    }
+
+    .data-table:not(.matrix) tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 12px 2px;
+        border-bottom: 0.5px solid var(--border-secondary);
+    }
+
+    .data-table:not(.matrix) tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .data-table:not(.matrix) td:not(.hide-md) {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+
+    .data-table:not(.matrix):not(.data-table-stack) td:first-child {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .data-table:not(.matrix) td.num,
+    .data-table:not(.matrix) td.muted {
+        font-size: 12px;
+        text-align: left;
+    }
+
+    .data-table:not(.matrix) td.num[data-label]::before,
+    .data-table:not(.matrix) td.muted[data-label]::before {
+        content: attr(data-label) " ";
+        color: var(--text-tertiary);
+    }
+
+    .data-table:not(.matrix) td.num {
+        color: var(--text-secondary);
+    }
+
+    .data-table:not(.matrix) .cell-actions {
+        width: auto;
+        margin-left: auto;
+    }
+
+    .data-table-flush td:first-child {
+        padding-left: 0;
+    }
+
+    .data-table-flush tr {
+        padding-inline: 16px;
+    }
+
+    .meter-inline {
+        width: 90px;
+    }
+
+    .table-wrap:has(> .data-table:not(.matrix)) {
+        overflow-x: visible;
+    }
+}
