@@ -3041,3 +3041,234 @@ button.status-toggle:hover {
     color: var(--warning);
     background: rgb(242 153 74 / 0.14);
 }
+
+.notification-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.notification-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.inbox-zero {
+    padding: 16px 20px;
+}
+
+.inbox-preview {
+    min-width: 0;
+    overflow-y: auto;
+}
+
+.preview {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 48px 32px;
+}
+
+.preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--text-tertiary);
+}
+
+.preview-title {
+    margin-bottom: 14px;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+}
+
+.preview-properties {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.preview-properties .property-button {
+    margin-left: 0;
+    border: 0.8px solid var(--border-tertiary);
+    border-radius: var(--radius-pill);
+    min-height: 26px;
+    font-size: 12px;
+}
+
+.preview-description {
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.auth-body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse 60% 50% at 50% -10%, lch(47.92% 59.3 288.42 / 0.12), transparent 70%),
+        var(--bg-app);
+}
+
+.auth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 48px 20px;
+}
+
+.auth-logo {
+    display: grid;
+    place-items: center;
+    margin-bottom: 28px;
+    color: var(--text-primary);
+}
+
+.auth-card {
+    width: min(360px, 100%);
+    text-align: center;
+}
+
+.auth-card h1 {
+    margin-bottom: 8px;
+    font-size: 21px;
+    letter-spacing: -0.015em;
+}
+
+.auth-lead {
+    margin-bottom: 24px;
+    color: var(--text-tertiary);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+    text-align: left;
+}
+
+.auth-lead + .auth-form {
+    margin-top: 0;
+}
+
+.auth-form input {
+    min-height: 38px;
+    background: var(--bg-secondary);
+}
+
+.auth-form .button-block {
+    margin-top: 6px;
+}
+
+.field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.field-label-row label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+
+.field-label-row a {
+    font-size: 12px;
+}
+
+.auth-switch {
+    margin-top: 24px;
+    color: var(--text-tertiary);
+}
+
+.auth-switch a {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.auth-switch a:hover {
+    color: var(--text-primary);
+}
+
+.auth-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 18px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 50%;
+}
+
+.auth-icon.is-alert {
+    color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.auth-card .button-block + .auth-switch {
+    margin-top: 18px;
+}
+
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    padding: 64px 24px;
+    text-align: center;
+}
+
+.error-code {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+
+.error-page h1 {
+    font-size: 22px;
+}
+
+.error-page p {
+    max-width: 420px;
+}
+
+@media (max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .status-counts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .insight-filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .issue-page {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
+
+    .hide-md {
+        display: none;
+    }
+}
