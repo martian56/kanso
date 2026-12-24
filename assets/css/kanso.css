@@ -3444,8 +3444,9 @@ button.status-toggle:hover {
 
     .issue-meta {
         width: 100%;
+        flex-wrap: wrap;
+        row-gap: 4px;
         padding-left: 36px;
-        overflow-x: auto;
     }
 
     .issue-date {
