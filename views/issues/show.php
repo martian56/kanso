@@ -67,9 +67,17 @@ $issueUrl = url('issue/' . $issue->identifier());
             <textarea class="issue-description-input" id="issue-description" name="description" rows="3" placeholder="Add description..." maxlength="10000" data-autogrow><?= e($issue->description ?? '') ?></textarea>
             <noscript><button class="button" type="submit">Save changes</button></noscript>
         </form>
+<?php $descriptionLinks = links_in($issue->description); ?>
+<?php if ($descriptionLinks !== []): ?>
+        <div class="issue-links" aria-label="Links in the description">
+<?php foreach ($descriptionLinks as $link): ?>
+            <a href="<?= e($link) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= icon('link', 13) ?><span><?= e(preg_replace('~^https?://(www\.)?~i', '', $link)) ?></span></a>
+<?php endforeach; ?>
+        </div>
+<?php endif; ?>
 <?php else: ?>
         <h1 class="issue-title-static"><?= e($issue->title) ?></h1>
-        <div class="issue-description-static"><?= $issue->description !== null ? nl2br(e($issue->description)) : '<span class="muted">No description.</span>' ?></div>
+        <div class="issue-description-static"><?= $issue->description !== null ? rich_text($issue->description) : '<span class="muted">No description.</span>' ?></div>
 <?php endif; ?>
 
         <section class="sub-issues" aria-labelledby="sub-issues-heading">
@@ -117,7 +125,7 @@ $issueUrl = url('issue/' . $issue->identifier());
                         <strong><?= e($comment->authorName) ?></strong>
                         <time datetime="<?= e($comment->createdAt->format('c')) ?>" title="<?= e($comment->createdAt->format('M j, Y H:i')) ?>"><?= e(relative_time($comment->createdAt)) ?></time>
                     </div>
-                    <div class="comment-body"><?= nl2br(e($comment->body)) ?></div>
+                    <div class="comment-body"><?= rich_text($comment->body) ?></div>
                 </li>
 <?php else: ?>
 <?php $activity = $entry['item']; ?>

@@ -54,7 +54,7 @@ $sectionIcons = ['overdue' => 'alert', 'today' => 'clock', 'soon' => 'calendar']
                 <?= $this->partial('priority-menu', ['issue' => $selected, 'priorities' => $priorities, 'showLabel' => true]) ?>
                 <?= $this->partial('issue-meta', ['issue' => $selected, 'showProject' => false]) ?>
             </div>
-            <div class="preview-description"><?= $selected->description !== null ? nl2br(e($selected->description)) : '<span class="muted">No description.</span>' ?></div>
+            <div class="preview-description"><?= $selected->description !== null ? rich_text($selected->description) : '<span class="muted">No description.</span>' ?></div>
             <a class="button" href="<?= url('issue/' . $selected->identifier()) ?>">Open issue<?= icon('arrow-right', 14) ?></a>
         </div>
 <?php endif; ?>
