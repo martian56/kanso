@@ -134,6 +134,17 @@ $throttled->login("newcomer-{$suffix}@kanso.test", 'NewcomerPass1');
 $t->check('the user is told to wait', str_contains($throttled->get('login')['body'], 'Too many failed attempts'));
 $t->check('after 5 failures even the right password is refused', $redirectsTo($throttled->get('dashboard'), 'login'));
 
+$t->section('Changing the password signs out other sessions');
+$first = new Browser($base);
+$first->post('register', ['name' => 'Two Sessions', 'email' => "sessions-{$suffix}@kanso.test", 'workspace' => 'Sessions space', 'password' => 'SessionPass1', 'password_confirmation' => 'SessionPass1'], 'register');
+$second = new Browser($base);
+$second->login("sessions-{$suffix}@kanso.test", 'SessionPass1');
+$t->same('both sessions are logged in', [200, 200], [$first->get('settings')['status'], $second->get('settings')['status']]);
+$second->post('settings/password', ['current_password' => 'SessionPass1', 'password' => 'SessionPass2', 'password_confirmation' => 'SessionPass2'], 'settings');
+$t->same('the session that changed the password stays logged in', 200, $second->get('settings')['status']);
+$t->check('the other session is logged out', $redirectsTo($first->get('settings'), 'login'));
+$t->check('the new password works', $redirectsTo((new Browser($base))->login("sessions-{$suffix}@kanso.test", 'SessionPass2'), 'projects/new') || $redirectsTo((new Browser($base))->login("sessions-{$suffix}@kanso.test", 'SessionPass2'), 'dashboard'));
+
 $t->section('Logging out');
 $t->check('logging out redirects', in_array($demo->post('logout', [], 'dashboard')['status'], [302, 303], true));
 $t->check('after logout the dashboard is closed again', $redirectsTo($demo->get('dashboard'), 'login'));
