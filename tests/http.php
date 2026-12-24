@@ -73,6 +73,18 @@ $t->check('passwords that do not match are refused', $redirectsTo($mismatch->pos
     'password_confirmation' => 'OtherPass123',
 ], 'register'), 'register'));
 
+$t->section('Changing the email');
+$emailChange = static fn (array $extra) => $newcomer->post('settings/profile', ['name' => 'Test Newcomer', 'email' => "moved-{$suffix}@kanso.test"] + $extra, 'settings');
+$emailChange([]);
+$t->check('changing the email without the password is refused', str_contains($newcomer->get('settings')['body'], 'Enter your current password to change your email.'));
+$emailChange(['current_password' => 'wrong-password']);
+$t->check('changing the email with a wrong password is refused', str_contains($newcomer->get('settings')['body'], "newcomer-{$suffix}@kanso.test"));
+$emailChange(['current_password' => 'NewcomerPass1']);
+$t->check('changing the email with the right password works', str_contains($newcomer->get('settings')['body'], "moved-{$suffix}@kanso.test"));
+$newcomer->post('settings/profile', ['name' => 'Test Newcomer Renamed', 'email' => "moved-{$suffix}@kanso.test"], 'settings');
+$t->check('changing only the name needs no password', str_contains($newcomer->get('settings')['body'], 'Test Newcomer Renamed'));
+$newcomer->post('settings/profile', ['name' => 'Test Newcomer', 'email' => "newcomer-{$suffix}@kanso.test", 'current_password' => 'NewcomerPass1'], 'settings');
+
 $t->section('Workspace isolation over HTTP');
 $t->same('the demo user cannot open Leyla\'s private issue', 404, $demo->get('issue/PER-1')['status']);
 $t->check('Leyla\'s private issue does not show up in search', !str_contains($demo->get('issues', ['q' => 'Private note'])['body'], 'Private note that must never leak'));
