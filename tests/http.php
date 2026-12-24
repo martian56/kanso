@@ -158,6 +158,32 @@ $second->post('settings/password', ['current_password' => 'SessionPass1', 'passw
 $t->same('the session that changed the password stays logged in', 200, $second->get('settings')['status']);
 $t->check('the other session is logged out', $redirectsTo($first->get('settings'), 'login'));
 $t->check('the new password works', $redirectsTo((new Browser($base))->login("sessions-{$suffix}@kanso.test", 'SessionPass2'), 'projects/new') || $redirectsTo((new Browser($base))->login("sessions-{$suffix}@kanso.test", 'SessionPass2'), 'dashboard'));
+$t->section('Password reset');
+$resetter = new Browser($base);
+$resetter->post('register', ['name' => 'Reset Person', 'email' => "reset-{$suffix}@kanso.test", 'workspace' => 'Reset space', 'password' => 'ResetFirst1', 'password_confirmation' => 'ResetFirst1'], 'register');
+$resetter->post('logout', [], 'settings');
+$guestReset = new Browser($base);
+$sent = $guestReset->post('forgot-password', ['email' => "reset-{$suffix}@kanso.test"], 'forgot-password');
+$t->check('asking for a reset link redirects to the confirmation', $redirectsTo($sent, 'forgot-password'));
+$unknown = $guestReset->post('forgot-password', ['email' => "nobody-{$suffix}@kanso.test"], 'forgot-password');
+$t->same('an unknown email gets the same answer', $sent['location'], $unknown['location']);
+$mailLog = sys_get_temp_dir() . '/kanso-mail.log';
+$link = null;
+for ($i = 0; $i < 20 && $link === null; $i++) {
+    usleep(250000);
+    $log = is_readable($mailLog) ? (string) file_get_contents($mailLog) : '';
+    if (preg_match_all('~r=reset-password&(?:amp;)?token=([a-f0-9]{64})~', $log, $found) && str_contains($log, "reset-{$suffix}@kanso.test")) {
+        $link = end($found[1]);
+    }
+}
+$t->check('the reset email is sent', $link !== null);
+if ($link !== null) {
+    preg_match('/name="_token" value="([^"]+)"/', $guestReset->get('reset-password', ['token' => $link])['body'], $resetToken);
+    $reset = $guestReset->post('reset-password', ['_token' => $resetToken[1] ?? '', 'token' => $link, 'password' => 'ResetSecond2', 'password_confirmation' => 'ResetSecond2']);
+    $t->check('the reset link changes the password', $redirectsTo($reset, 'login'));
+    $t->check('the new password logs in', $redirectsTo((new Browser($base))->login("reset-{$suffix}@kanso.test", 'ResetSecond2'), 'dashboard'));
+    $t->check('the link works only once', !str_contains($guestReset->get('reset-password', ['token' => $link])['body'], 'name="password_confirmation"'));
+}
 
 $t->section('Logging out');
 $t->check('logging out redirects', in_array($demo->post('logout', [], 'dashboard')['status'], [302, 303], true));
