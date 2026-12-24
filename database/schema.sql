@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS issue_labels;
 DROP TABLE IF EXISTS issues;
 DROP TABLE IF EXISTS labels;
+DROP TABLE IF EXISTS project_aliases;
 DROP TABLE IF EXISTS projects;
 DROP TABLE IF EXISTS priorities;
 DROP TABLE IF EXISTS statuses;
@@ -164,6 +165,16 @@ CREATE TABLE projects (
     UNIQUE KEY uq_projects_identifier (workspace_id, identifier),
     UNIQUE KEY uq_projects_name (workspace_id, name),
     CONSTRAINT fk_projects_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE project_aliases (
+    workspace_id INT UNSIGNED NOT NULL,
+    identifier VARCHAR(5) NOT NULL,
+    project_id INT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (workspace_id, identifier),
+    KEY idx_project_aliases_project (project_id),
+    CONSTRAINT fk_project_aliases_project FOREIGN KEY (project_id, workspace_id) REFERENCES projects (id, workspace_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE labels (

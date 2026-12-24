@@ -111,6 +111,20 @@ $t->check('an archived issue is in the archive', str_contains($demo->get('issues
 $t->check('an archived issue can be deleted', in_array($demo->post('issue/' . $identifier . '/delete', [], 'issue/' . $identifier)['status'], [302, 303], true));
 $t->same('a deleted issue is gone', 404, $demo->get('issue/' . $identifier)['status']);
 
+$t->section('Renaming a project key');
+$home = $demo->get('project/HOM/edit');
+preg_match('/name="color"[^>]*value="(#[0-9a-fA-F]{6})"[^>]*checked|value="(#[0-9a-fA-F]{6})"[^>]*name="color"[^>]*checked/', $home['body'], $color);
+$homeColor = $color[1] ?? ($color[2] ?? '#f2994a');
+$demo->post('project/HOM', ['name' => 'Home', 'identifier' => 'HME', 'color' => $homeColor, 'description' => 'Apartment, bills and chores'], 'project/HOM/edit');
+$t->check('the new key works', $demo->get('issue/HME-1')['status'] === 200);
+$t->check('an old issue link redirects to the new key', $redirectsTo($demo->get('issue/HOM-1'), 'issue/HME-1'));
+$t->check('an old project link redirects to the new key', $redirectsTo($demo->get('project/HOM'), 'project/HME'));
+$t->check('searching the old ID still finds the issue', str_contains($demo->get('issues', ['q' => 'HOM-1'])['body'], 'HME-1'));
+$demo->post('project/HME', ['name' => 'Home', 'identifier' => 'HOM', 'color' => $homeColor, 'description' => 'Apartment, bills and chores'], 'project/HME/edit');
+$t->same('renaming back makes the original key work again', 200, $demo->get('issue/HOM-1')['status']);
+$t->check('and the temporary key now redirects back', $redirectsTo($demo->get('issue/HME-1'), 'issue/HOM-1'));
+$t->same('an old key from another workspace never resolves', 404, $newcomer->get('issue/HOM-1')['status']);
+
 $t->section('Login throttling');
 $throttled = new Browser($base);
 for ($i = 0; $i < 5; $i++) {
