@@ -67,7 +67,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mysqli, mbstring, openssl
+          extensions: mysqli, mbstring, openssl, curl
           coverage: none
 
       - name: Write test configuration
@@ -76,31 +76,22 @@ jobs:
           sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=kanso/' .env
           sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' .env
 
+      - name: Unit tests
+        run: php tests/unit.php
+
       - name: Create the schema and the demo workspace
         run: php bin/reset-db.php --force --demo
 
       - name: Workspace isolation tests
         run: php tests/isolation.php
 
-      - name: Smoke test the running app
+      - name: Start the app
         run: |
           php -S 127.0.0.1:8100 -t . > server.log 2>&1 &
           sleep 1
-          base=http://127.0.0.1:8100
-          for route in login register forgot-password; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$base/?r=$route")
-            echo "$route -> $code"
-            test "$code" = 200
-          done
-          token=$(curl -s -c jar -b jar "$base/?r=login" | grep -o 'name="_token" value="[^"]*"' | cut -d'"' -f4)
-          curl -s -c jar -b jar -o /dev/null --data-urlencode "_token=$token" \
-            --data-urlencode "email=demo@kanso.test" --data-urlencode "password=KansoDemo2026" "$base/?r=login"
-          for route in dashboard issues my-issues insights projects labels members; do
-            code=$(curl -s -b jar -o page.html -w '%{http_code}' "$base/?r=$route")
-            echo "$route -> $code"
-            test "$code" = 200
-            grep -q 'Demo Student' page.html
-          done
+
+      - name: HTTP tests
+        run: php tests/http.php http://127.0.0.1:8100
 
       - name: Server log
         if: failure()

@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/lib.php';
+
+$base = rtrim($argv[1] ?? 'http://127.0.0.1:8100', '/');
+$t = new TestRun();
+$redirectsTo = static fn (array $response, string $route): bool => in_array($response['status'], [302, 303], true)
+    && str_contains(urldecode($response['location']), 'r=' . $route);
+
+$t->section('Guests');
+$guest = new Browser($base);
+$login = $guest->get('login');
+$t->same('the login page loads', 200, $login['status']);
+$t->same('pages cannot be framed', 'DENY', $login['headers']['x-frame-options'][0] ?? null);
+$t->same('content types are not sniffed', 'nosniff', $login['headers']['x-content-type-options'][0] ?? null);
+$t->check('the login form has a CSRF token', str_contains($login['body'], 'name="_token"'));
+$t->check('the dashboard sends guests to the login page', $redirectsTo($guest->get('dashboard'), 'login'));
+$t->check('an issue page sends guests to the login page', $redirectsTo($guest->get('issue/STU-2'), 'login'));
+$t->same('an unknown page is a 404', 404, $guest->get('no-such-page')['status']);
+$t->same('GET on a POST-only route is a 405', 405, $guest->get('logout')['status']);
+$t->same('a POST without a CSRF token is refused', 419, $guest->post('login', ['email' => 'demo@kanso.test', 'password' => 'KansoDemo2026'])['status']);
+$t->same('a POST with a forged CSRF token is refused', 419, $guest->post('login', ['_token' => str_repeat('a', 64), 'email' => 'demo@kanso.test', 'password' => 'KansoDemo2026'])['status']);
+
+$t->section('Logging in');
+$wrong = new Browser($base);
+$t->check('a wrong password goes back to the login page', $redirectsTo($wrong->login('demo@kanso.test', 'wrong-password'), 'login'));
+$t->check('the error message is shown', str_contains($wrong->get('login')['body'], 'The email or password is incorrect.'));
+$t->check('after a wrong password the dashboard is still closed', $redirectsTo($wrong->get('dashboard'), 'login'));
+
+$demo = new Browser($base);
+$t->check('the demo user can log in', $redirectsTo($demo->login('demo@kanso.test', 'KansoDemo2026'), 'dashboard'));
+$dashboard = $demo->get('dashboard');
+$t->same('the dashboard loads after login', 200, $dashboard['status']);
+$t->check('the dashboard shows the user name', str_contains($dashboard['body'], 'Demo Student'));
+$t->check('the login page sends a logged in user to the dashboard', $redirectsTo($demo->get('login'), 'dashboard'));
+
+foreach (['issues', 'issues&view=board', 'my-issues', 'inbox', 'insights', 'projects', 'labels', 'members', 'settings', 'search', 'issue/STU-2', 'issues/new'] as $page) {
+    [$route, $extra] = array_pad(explode('&', $page, 2), 2, '');
+    parse_str($extra, $query);
+    $t->same("?r={$page} loads", 200, $demo->get($route, $query)['status']);
+}
+
+$t->section('Registration');
+$suffix = bin2hex(random_bytes(4));
+$newcomer = new Browser($base);
+$registered = $newcomer->post('register', [
+    'name' => 'Test Newcomer',
+    'email' => "newcomer-{$suffix}@kanso.test",
+    'workspace' => 'Newcomer space',
+    'password' => 'NewcomerPass1',
+    'password_confirmation' => 'NewcomerPass1',
+], 'register');
+$t->check('registering logs the user in and asks for a first project', $redirectsTo($registered, 'projects/new'));
+$t->check('an empty workspace sends the dashboard to the first project form', $redirectsTo($newcomer->get('dashboard'), 'projects/new'));
+$t->check('the new user gets their own workspace', str_contains($newcomer->get('projects/new')['body'], 'Newcomer space'));
+$t->check('a duplicate email is refused', $redirectsTo((new Browser($base))->post('register', [
+    'name' => 'Copy',
+    'email' => 'demo@kanso.test',
+    'password' => 'Whatever123',
+    'password_confirmation' => 'Whatever123',
+], 'register'), 'register'));
+$t->same('the newcomer cannot open an issue of the demo workspace', 404, $newcomer->get('issue/STU-2')['status']);
+$t->same('the newcomer is not a platform admin', 403, $newcomer->get('admin')['status']);
+$t->check('the demo issues do not appear in the newcomer\'s list', !str_contains($newcomer->get('issues')['body'], 'Final project: Kanso task manager'));
+
+$mismatch = new Browser($base);
+$t->check('passwords that do not match are refused', $redirectsTo($mismatch->post('register', [
+    'name' => 'Mismatch',
+    'email' => "mismatch-{$suffix}@kanso.test",
+    'password' => 'FirstPass123',
+    'password_confirmation' => 'OtherPass123',
+], 'register'), 'register'));
+
+$t->section('Workspace isolation over HTTP');
+$t->same('the demo user cannot open Leyla\'s private issue', 404, $demo->get('issue/PER-1')['status']);
+$t->check('Leyla\'s private issue does not show up in search', !str_contains($demo->get('issues', ['q' => 'Private note'])['body'], 'Private note that must never leak'));
+$t->check('Leyla\'s private issue is not in the CSV export', !str_contains($demo->get('issues/export')['body'], 'Private note that must never leak'));
+
+$t->section('Issues');
+$form = $demo->get('issues/new');
+preg_match('/<select id="project_id" name="project_id"[^>]*>.*?<option value="(\d+)"/s', $form['body'], $project);
+$projectId = $project[1] ?? '';
+$t->check('the new issue form lists projects', $projectId !== '');
+
+$title = '<script>alert("kanso")</script> Test issue ' . $suffix;
+$created = $demo->post('issues', ['title' => $title, 'project_id' => $projectId, 'priority_id' => '2', 'description' => 'Made by the HTTP tests'], 'issues/new');
+$t->check('creating an issue redirects to it', in_array($created['status'], [302, 303], true) && str_contains(urldecode($created['location']), 'r=issue/'));
+preg_match('/r=issue\/([A-Z0-9]+-\d+)/', urldecode($created['location']), $identifier);
+$identifier = $identifier[1] ?? '';
+$issuePage = $demo->get('issue/' . $identifier);
+$t->same('the new issue page loads', 200, $issuePage['status']);
+$t->check('the title is escaped on the issue page', str_contains($issuePage['body'], '&lt;script&gt;alert(&quot;kanso&quot;)&lt;/script&gt;'));
+$t->check('the raw script tag is never printed', !str_contains($issuePage['body'], '<script>alert("kanso")</script>'));
+
+$empty = $demo->post('issues', ['title' => '   ', 'project_id' => $projectId], 'issues/new');
+$t->check('an issue without a title is refused', $redirectsTo($empty, 'issues/new'));
+
+$t->check('a comment can be added', in_array($demo->post('issue/' . $identifier . '/comments', ['body' => 'First comment ' . $suffix], 'issue/' . $identifier)['status'], [302, 303], true));
+$t->check('the comment is shown on the issue', str_contains($demo->get('issue/' . $identifier)['body'], 'First comment ' . $suffix));
+
+$csv = $demo->get('issues/export');
+$t->same('the export is served', 200, $csv['status']);
+$t->check('the export is a CSV file', str_starts_with($csv['type'], 'text/csv'));
+$t->check('the export contains the new issue', str_contains($csv['body'], 'Test issue ' . $suffix));
+
+$t->check('an issue can be archived', in_array($demo->post('issue/' . $identifier . '/archive', [], 'issue/' . $identifier)['status'], [302, 303], true));
+$t->check('an archived issue leaves the main list', !str_contains($demo->get('issues')['body'], 'Test issue ' . $suffix));
+$t->check('an archived issue is in the archive', str_contains($demo->get('issues', ['scope' => 'archived'])['body'], 'Test issue ' . $suffix));
+$t->check('an archived issue can be deleted', in_array($demo->post('issue/' . $identifier . '/delete', [], 'issue/' . $identifier)['status'], [302, 303], true));
+$t->same('a deleted issue is gone', 404, $demo->get('issue/' . $identifier)['status']);
+
+$t->section('Login throttling');
+$throttled = new Browser($base);
+for ($i = 0; $i < 5; $i++) {
+    $throttled->login("newcomer-{$suffix}@kanso.test", 'wrong-password');
+}
+$throttled->login("newcomer-{$suffix}@kanso.test", 'NewcomerPass1');
+$t->check('the user is told to wait', str_contains($throttled->get('login')['body'], 'Too many failed attempts'));
+$t->check('after 5 failures even the right password is refused', $redirectsTo($throttled->get('dashboard'), 'login'));
+
+$t->section('Logging out');
+$t->check('logging out redirects', in_array($demo->post('logout', [], 'dashboard')['status'], [302, 303], true));
+$t->check('after logout the dashboard is closed again', $redirectsTo($demo->get('dashboard'), 'login'));
+
+$t->finish();
