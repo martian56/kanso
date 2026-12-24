@@ -1681,6 +1681,10 @@ a.stat:hover {
     overflow-x: auto;
 }
 
+.data-table .cell-title {
+    overflow-wrap: anywhere;
+}
+
 .data-table {
     width: 100%;
     border-collapse: collapse;
