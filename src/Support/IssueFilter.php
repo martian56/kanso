@@ -117,7 +117,8 @@ final class IssueFilter
 
         if ($this->search !== '') {
             if (preg_match('/^([A-Za-z0-9]{1,5})-(\d+)$/', $this->search, $match)) {
-                $where[] = '(p.identifier = ? AND i.number = ?)';
+                $where[] = '((p.identifier = ? OR p.id IN (SELECT a.project_id FROM project_aliases a WHERE a.workspace_id = p.workspace_id AND a.identifier = ?)) AND i.number = ?)';
+                $params[] = strtoupper($match[1]);
                 $params[] = strtoupper($match[1]);
                 $params[] = (int) $match[2];
             } else {

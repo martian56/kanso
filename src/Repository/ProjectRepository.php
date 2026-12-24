@@ -30,7 +30,12 @@ final class ProjectRepository
 
     public function findByIdentifier(int $workspaceId, string $identifier): ?Project
     {
-        $row = $this->db->first(self::SELECT . ' WHERE p.workspace_id = ? AND p.identifier = ?', [$workspaceId, strtoupper($identifier)]);
+        $identifier = strtoupper($identifier);
+        $row = $this->db->first(self::SELECT . ' WHERE p.workspace_id = ? AND p.identifier = ?', [$workspaceId, $identifier])
+            ?? $this->db->first(
+                self::SELECT . ' WHERE p.workspace_id = ? AND p.id = (SELECT a.project_id FROM project_aliases a WHERE a.workspace_id = ? AND a.identifier = ?)',
+                [$workspaceId, $workspaceId, $identifier]
+            );
 
         return $row ? Project::fromRow($row) : null;
     }
@@ -60,18 +65,37 @@ final class ProjectRepository
 
     public function create(int $workspaceId, string $name, string $identifier, string $color, ?string $description): int
     {
-        return $this->db->insert(
-            'INSERT INTO projects (workspace_id, name, identifier, color, description) VALUES (?, ?, ?, ?, ?)',
-            [$workspaceId, $name, strtoupper($identifier), $color, $description]
-        );
+        $identifier = strtoupper($identifier);
+
+        return $this->db->transaction(function (Database $db) use ($workspaceId, $name, $identifier, $color, $description): int {
+            $db->execute('DELETE FROM project_aliases WHERE workspace_id = ? AND identifier = ?', [$workspaceId, $identifier]);
+
+            return $db->insert(
+                'INSERT INTO projects (workspace_id, name, identifier, color, description) VALUES (?, ?, ?, ?, ?)',
+                [$workspaceId, $name, $identifier, $color, $description]
+            );
+        });
     }
 
     public function update(int $workspaceId, int $id, string $name, string $identifier, string $color, ?string $description): void
     {
-        $this->db->execute(
-            'UPDATE projects SET name = ?, identifier = ?, color = ?, description = ? WHERE id = ? AND workspace_id = ?',
-            [$name, strtoupper($identifier), $color, $description, $id, $workspaceId]
-        );
+        $identifier = strtoupper($identifier);
+        $previous = $this->find($workspaceId, $id)?->identifier;
+
+        $this->db->transaction(function (Database $db) use ($workspaceId, $id, $name, $identifier, $color, $description, $previous): void {
+            $db->execute(
+                'UPDATE projects SET name = ?, identifier = ?, color = ?, description = ? WHERE id = ? AND workspace_id = ?',
+                [$name, $identifier, $color, $description, $id, $workspaceId]
+            );
+
+            if ($previous !== null && $previous !== $identifier) {
+                $db->execute('DELETE FROM project_aliases WHERE workspace_id = ? AND identifier = ?', [$workspaceId, $identifier]);
+                $db->execute(
+                    'INSERT INTO project_aliases (workspace_id, identifier, project_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE project_id = VALUES(project_id), created_at = NOW()',
+                    [$workspaceId, $previous, $id]
+                );
+            }
+        });
     }
 
     public function delete(int $workspaceId, int $id): void

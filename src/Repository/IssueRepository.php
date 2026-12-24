@@ -54,6 +54,13 @@ final class IssueRepository
             [$workspaceId, strtoupper($match[1]), (int) $match[2]]
         );
 
+        if ($rows === []) {
+            $rows = $this->db->select(
+                self::SELECT . ' WHERE i.workspace_id = ? AND i.project_id = (SELECT a.project_id FROM project_aliases a WHERE a.workspace_id = ? AND a.identifier = ?) AND i.number = ?',
+                [$workspaceId, $workspaceId, strtoupper($match[1]), (int) $match[2]]
+            );
+        }
+
         return $this->hydrate($rows)[0] ?? null;
     }
 

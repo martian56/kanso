@@ -127,7 +127,7 @@ src/
   Support/           IssueFilter, Format, Icon, Avatar
 views/               plain PHP templates with a layout and partials
 assets/              CSS and the jQuery/Chart.js scripts
-database/schema.sql  17 tables with seed data for statuses, priorities and roles
+database/schema.sql  18 tables with seed data for statuses, priorities and roles
 bin/                 reset-db, seed-demo, make-superadmin
 tests/isolation.php  checks that workspaces can't see each other's data
 ```
@@ -147,14 +147,14 @@ Controllers stay thin. They read the request, call a service or repository, and 
 
 ## Database
 
-17 tables. The core of it:
+18 tables. The core of it:
 
 | Table | Purpose |
 | --- | --- |
 | `users` | accounts, with an `is_superadmin` flag |
 | `workspaces`, `workspace_members` | tenants and who is in them, with a role |
 | `workspace_invitations` | pending email invitations, hashed token |
-| `projects` | belong to a workspace, give issues their key (`STU`) |
+| `projects`, `project_aliases` | belong to a workspace and give issues their key (`STU`); old keys keep redirecting after a rename |
 | `issues` | number per project, status, priority, assignee, parent issue, due date |
 | `labels`, `issue_labels` | many-to-many between issues and labels |
 | `statuses`, `priorities` | fixed lookup tables |
@@ -162,7 +162,7 @@ Controllers stay thin. They read the request, call a service or repository, and 
 | `roles`, `permissions`, `role_permissions` | the access matrix |
 | `password_resets`, `login_attempts` | reset tokens and throttling |
 
-The full schema is in [`database/schema.sql`](database/schema.sql).
+The full schema is in [`database/schema.sql`](database/schema.sql). Changes made after the first deployment are also kept in [`database/migrations/`](database/migrations), so an existing database can be updated without a reset: run each new file once, in order.
 
 ## Tests and CI
 

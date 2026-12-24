@@ -31,12 +31,20 @@ final class IssueController extends Controller
         $project = $this->app->projects()->findByIdentifier($this->workspaceId(), $this->request->param('project'))
             ?? throw HttpException::notFound('This project does not exist.');
 
+        if (strtoupper($this->request->param('project')) !== $project->identifier) {
+            return $this->redirect('project/' . $project->identifier, $this->request->allQuery());
+        }
+
         return $this->listing($project);
     }
 
     public function show(): Response
     {
         $issue = $this->findIssue();
+
+        if (strtoupper($this->request->param('issue')) !== $issue->identifier()) {
+            return $this->redirect('issue/' . $issue->identifier());
+        }
 
         $timeline = [];
 
