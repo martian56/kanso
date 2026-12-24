@@ -65,6 +65,8 @@ return static function (Router $router): void {
     $router->get('issue/{issue}', [IssueController::class, 'show'], ['can' => 'issues.view']);
     $router->post('issue/{issue}', [IssueController::class, 'update'], ['can' => 'issues.update']);
     $router->post('issue/{issue}/comments', [IssueController::class, 'comment'], ['can' => 'comments.create']);
+    $router->post('issue/{issue}/comment/{comment}', [IssueController::class, 'updateComment'], ['can' => 'comments.create']);
+    $router->post('issue/{issue}/comment/{comment}/delete', [IssueController::class, 'deleteComment'], ['can' => 'issues.view']);
     $router->post('issue/{issue}/archive', [IssueController::class, 'archive'], ['can' => 'issues.delete']);
     $router->post('issue/{issue}/restore', [IssueController::class, 'restore'], ['can' => 'issues.delete']);
     $router->post('issue/{issue}/delete', [IssueController::class, 'destroy'], ['can' => 'issues.delete']);

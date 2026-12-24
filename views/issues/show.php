@@ -119,13 +119,45 @@ $issueUrl = url('issue/' . $issue->identifier());
 <?php foreach ($timeline as $entry): ?>
 <?php if ($entry['type'] === 'comment'): ?>
 <?php $comment = $entry['item']; ?>
-                <li class="timeline-comment">
+<?php $isAuthor = $comment->userId === $currentUserId; ?>
+<?php $canEditComment = $isAuthor && can('comments.create'); ?>
+<?php $canDeleteComment = $isAuthor || can('members.manage'); ?>
+<?php $commentUrl = url('issue/' . $issue->identifier() . '/comment/' . $comment->id); ?>
+                <li class="timeline-comment" id="comment-<?= $comment->id ?>">
                     <div class="comment-header">
                         <?= $comment->authorAvatar(20) ?>
                         <strong><?= e($comment->authorName) ?></strong>
                         <time datetime="<?= e($comment->createdAt->format('c')) ?>" title="<?= e($comment->createdAt->format('M j, Y H:i')) ?>"><?= e(relative_time($comment->createdAt)) ?></time>
+<?php if ($comment->editedAt !== null): ?>
+                        <span class="comment-edited" title="Edited <?= e($comment->editedAt->format('M j, Y H:i')) ?>">edited</span>
+<?php endif; ?>
+<?php if ($canEditComment || $canDeleteComment): ?>
+                        <div class="comment-actions">
+<?php if ($canEditComment): ?>
+                            <a class="icon-button icon-button-sm" href="<?= url('issue/' . $issue->identifier(), ['edit_comment' => (string) $comment->id]) ?>#comment-<?= $comment->id ?>" aria-label="Edit comment"><?= icon('pencil', 13) ?></a>
+<?php endif; ?>
+<?php if ($canDeleteComment): ?>
+                            <form method="post" action="<?= $commentUrl ?>/delete">
+                                <?= csrf_field() ?>
+                                <button class="icon-button icon-button-sm is-danger" type="submit" aria-label="Delete comment" data-confirm="Delete this comment? This cannot be undone."><?= icon('trash', 13) ?></button>
+                            </form>
+<?php endif; ?>
+                        </div>
+<?php endif; ?>
                     </div>
+<?php if ($canEditComment && $editingCommentId === $comment->id): ?>
+                    <form class="comment-edit-form" method="post" action="<?= $commentUrl ?>">
+                        <?= csrf_field() ?>
+                        <label class="visually-hidden" for="comment-edit-<?= $comment->id ?>">Edit comment</label>
+                        <textarea id="comment-edit-<?= $comment->id ?>" name="body" rows="3" maxlength="5000" required data-autogrow autofocus><?= e($comment->body) ?></textarea>
+                        <div class="comment-edit-actions">
+                            <a class="button button-ghost button-sm" href="<?= url('issue/' . $issue->identifier()) ?>#comment-<?= $comment->id ?>">Cancel</a>
+                            <button class="button button-primary button-sm" type="submit">Save</button>
+                        </div>
+                    </form>
+<?php else: ?>
                     <div class="comment-body"><?= rich_text($comment->body) ?></div>
+<?php endif; ?>
                 </li>
 <?php else: ?>
 <?php $activity = $entry['item']; ?>
