@@ -1406,8 +1406,18 @@ summary.icon-trigger:hover {
     margin-top: 14px;
 }
 
-.page-scroll {
+.sidebar-nav,
+.view-body,
+.board-column-body,
+.page-scroll,
+.issue-main,
+.issue-sidebar,
+.inbox-list,
+.inbox-preview {
     position: relative;
+}
+
+.page-scroll {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
