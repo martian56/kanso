@@ -15,6 +15,7 @@ final class Auth
 {
     private const USER_KEY = 'user_id';
     private const WORKSPACE_KEY = 'workspace_id';
+    private const PASSWORD_KEY = 'password_fingerprint';
 
     private ?User $user = null;
     private bool $resolved = false;
@@ -43,10 +44,36 @@ final class Auth
                 $user = null;
             }
 
+            if ($user !== null) {
+                $fingerprint = $this->session->get(self::PASSWORD_KEY);
+
+                if ($fingerprint === null) {
+                    $this->session->set(self::PASSWORD_KEY, self::fingerprint($user));
+                } elseif (!hash_equals($fingerprint, self::fingerprint($user))) {
+                    $this->session->invalidate();
+                    $user = null;
+                }
+            }
+
             $this->user = $user;
         }
 
         return $this->user;
+    }
+
+    public function passwordChanged(): void
+    {
+        $user = $this->user() !== null ? $this->users->find($this->user->id) : null;
+
+        if ($user !== null) {
+            $this->user = $user;
+            $this->session->set(self::PASSWORD_KEY, self::fingerprint($user));
+        }
+    }
+
+    private static function fingerprint(User $user): string
+    {
+        return hash('sha256', $user->passwordHash);
     }
 
     public function check(): bool
@@ -81,7 +108,9 @@ final class Auth
     public function login(User $user): void
     {
         $this->session->regenerate();
+        $user = $this->users->find($user->id) ?? $user;
         $this->session->set(self::USER_KEY, $user->id);
+        $this->session->set(self::PASSWORD_KEY, self::fingerprint($user));
         $this->session->forget(self::WORKSPACE_KEY);
         $this->users->touchLogin($user->id);
         $this->user = $user;

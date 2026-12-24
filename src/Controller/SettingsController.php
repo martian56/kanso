@@ -73,6 +73,7 @@ final class SettingsController extends Controller
 
         $this->app->users()->updatePassword($user->id, $password);
         $this->app->session()->regenerate();
+        $this->app->auth()->passwordChanged();
 
         return $this->success('Password changed', $this->redirect('settings'));
     }
