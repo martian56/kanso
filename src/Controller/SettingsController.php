@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Kanso\Controller;
 
+use Kanso\Domain\User;
 use Kanso\Http\Response;
+use Kanso\Mail\Message;
 use Kanso\Support\Avatar;
+use Throwable;
 
 final class SettingsController extends Controller
 {
@@ -34,11 +37,21 @@ final class SettingsController extends Controller
             $errors['email'] = 'Another account already uses this email.';
         }
 
+        $emailChanged = $email !== mb_strtolower($user->email);
+
+        if ($emailChanged && !isset($errors['email']) && !password_verify($this->request->raw('current_password'), $user->passwordHash)) {
+            $errors['current_password'] = 'Enter your current password to change your email.';
+        }
+
         if ($errors !== []) {
             return $this->invalid($errors, $this->redirect('settings'));
         }
 
         $this->app->users()->updateProfile($user->id, $name, $email);
+
+        if ($emailChanged) {
+            $this->notifyEmailChange($user, $email);
+        }
 
         return $this->success('Profile saved', $this->redirect('settings'));
     }
@@ -75,5 +88,27 @@ final class SettingsController extends Controller
         $this->app->session()->regenerate();
 
         return $this->success('Password changed', $this->redirect('settings'));
+    }
+
+    private function notifyEmailChange(User $user, string $newEmail): void
+    {
+        $data = [
+            'user' => $user,
+            'newEmail' => $newEmail,
+            'when' => date('F j, Y \\a\\t H:i'),
+            'appName' => $this->app->config()->get('APP_NAME', 'Kanso'),
+        ];
+
+        try {
+            $this->app->mailer()->send(new Message(
+                $user->email,
+                $user->name,
+                'Your Kanso email address was changed',
+                $this->app->view()->render('emails/email-changed', $data, null),
+                $this->app->view()->render('emails/email-changed-text', $data, null)
+            ));
+        } catch (Throwable $exception) {
+            error_log('Email change notice failed: ' . $exception->getMessage());
+        }
     }
 }

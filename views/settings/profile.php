@@ -42,6 +42,10 @@ use Kanso\Support\Avatar;
                 <label class="settings-row-text" for="email"><span class="settings-label">Email</span><span class="settings-description">Used to log in and for password resets</span></label>
                 <input id="email" name="email" type="email" maxlength="190" required value="<?= e(old('email', $user->email)) ?>" autocomplete="email">
             </div>
+            <div class="settings-row">
+                <label class="settings-row-text" for="profile_current_password"><span class="settings-label">Current password</span><span class="settings-description">Only needed when you change your email</span></label>
+                <input id="profile_current_password" name="current_password" type="password" autocomplete="current-password">
+            </div>
             <div class="settings-row settings-row-end">
                 <button class="button button-primary" type="submit">Save profile</button>
             </div>
