@@ -44,7 +44,8 @@ final class PasswordController extends Controller
             return $this->invalid(['email' => 'Enter a valid email address.'], $this->redirect('forgot-password'));
         }
 
-        $this->app->passwordResets()->sendLink($email);
+        $resets = $this->app->passwordResets();
+        $this->app->afterResponse(static fn () => $resets->sendLink($email));
         $this->app->session()->set('reset_requested_for', $email);
 
         return $this->redirect('forgot-password', ['sent' => 1]);

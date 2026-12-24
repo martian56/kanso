@@ -37,6 +37,7 @@ final class App
 
     private array $services = [];
     private ?Request $request = null;
+    private array $afterResponse = [];
 
     private function __construct(private readonly string $root, private readonly Config $config)
     {
@@ -77,6 +78,44 @@ final class App
         }
 
         $response->send();
+        $this->runAfterResponse();
+    }
+
+    public function afterResponse(callable $job): void
+    {
+        $this->afterResponse[] = $job;
+    }
+
+    private function runAfterResponse(): void
+    {
+        if ($this->afterResponse === []) {
+            return;
+        }
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        } else {
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
+            flush();
+        }
+
+        ignore_user_abort(true);
+
+        foreach ($this->afterResponse as $job) {
+            try {
+                $job();
+            } catch (Throwable $exception) {
+                error_log((string) $exception);
+            }
+        }
     }
 
     public function config(): Config
