@@ -99,6 +99,8 @@ $t->check('an issue without a title is refused', $redirectsTo($empty, 'issues/ne
 
 $t->check('a comment can be added', in_array($demo->post('issue/' . $identifier . '/comments', ['body' => 'First comment ' . $suffix], 'issue/' . $identifier)['status'], [302, 303], true));
 $t->check('the comment is shown on the issue', str_contains($demo->get('issue/' . $identifier)['body'], 'First comment ' . $suffix));
+$demo->post('issue/' . $identifier . '/comments', ['body' => 'Docs: https://www.php.net/manual/en/book.pdo.php.'], 'issue/' . $identifier);
+$t->check('links in comments are clickable', str_contains($demo->get('issue/' . $identifier)['body'], '<a href="https://www.php.net/manual/en/book.pdo.php" target="_blank" rel="noopener noreferrer nofollow">'));
 
 $csv = $demo->get('issues/export');
 $t->same('the export is served', 200, $csv['status']);

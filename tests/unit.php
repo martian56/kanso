@@ -144,4 +144,17 @@ $t->same('HTML is escaped', '&lt;script&gt;alert(1)&lt;/script&gt;', e('<script>
 $t->same('both quote types are escaped', '&quot; &#039;', e('" \''));
 $t->same('invalid UTF-8 does not break the page', true, e("\xC3\x28") !== '');
 
+$t->section('Links in text');
+$t->same('a URL becomes a link', '<a href="https://php.net/pdo" target="_blank" rel="noopener noreferrer nofollow">https://php.net/pdo</a>', rich_text('https://php.net/pdo'));
+$t->same('trailing punctuation stays outside the link', 'see <a href="https://php.net" target="_blank" rel="noopener noreferrer nofollow">https://php.net</a>.', rich_text('see https://php.net.'));
+$t->same('a link in brackets keeps the closing bracket outside', '(<a href="https://a.io/x" target="_blank" rel="noopener noreferrer nofollow">https://a.io/x</a>)', rich_text('(https://a.io/x)'));
+$t->same('query strings are escaped inside the link', '<a href="https://a.io/?a=1&amp;b=2" target="_blank" rel="noopener noreferrer nofollow">https://a.io/?a=1&amp;b=2</a>', rich_text('https://a.io/?a=1&b=2'));
+$t->check('a quote cannot break out of the href', !str_contains(rich_text('https://a.io/"onmouseover="alert(1)'), '"onmouseover'));
+$t->check('javascript: URLs are not linked', !str_contains(rich_text('javascript:alert(1)'), '<a'));
+$t->check('HTML around links is still escaped', str_contains(rich_text('<b>bold</b> https://a.io'), '&lt;b&gt;bold&lt;/b&gt;'));
+$t->same('line breaks are kept', 'one<br />' . "\n" . 'two', rich_text("one\ntwo"));
+$t->same('null gives an empty string', '', rich_text(null));
+$t->same('links are listed once, without trailing punctuation', ['https://a.io/x', 'https://b.io'], links_in('See https://a.io/x, https://b.io. And https://a.io/x again'));
+$t->same('text without links gives no links', [], links_in('plain text'));
+
 $t->finish();

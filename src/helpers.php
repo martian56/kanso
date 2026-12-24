@@ -11,6 +11,30 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function rich_text(?string $text): string
+{
+    $linked = preg_replace_callback('~\bhttps?://[^\s<>"\']+~i', static function (array $match): string {
+        $url = $match[0];
+        $trail = '';
+
+        while (preg_match('/(?:[.,;:!?)\]]|&quot;|&#039;)$/', $url, $end)) {
+            $trail = $end[0] . $trail;
+            $url = substr($url, 0, -strlen($end[0]));
+        }
+
+        return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer nofollow">' . $url . '</a>' . $trail;
+    }, e($text));
+
+    return nl2br($linked);
+}
+
+function links_in(?string $text): array
+{
+    preg_match_all('~\bhttps?://[^\s<>"\']+~i', (string) $text, $matches);
+
+    return array_values(array_unique(array_map(static fn (string $url): string => rtrim($url, '.,;:!?)]'), $matches[0])));
+}
+
 function url(string $route = '', array $query = []): string
 {
     $query = array_filter($query, static fn ($value) => $value !== null && $value !== '' && $value !== []);
