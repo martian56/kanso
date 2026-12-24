@@ -2103,6 +2103,52 @@ a.stat:hover {
     color: var(--text-primary);
 }
 
+.comment-edited {
+    font-size: 12px;
+    color: var(--text-quaternary, var(--text-tertiary));
+}
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+.timeline-comment:hover .comment-actions,
+.timeline-comment:focus-within .comment-actions {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .comment-actions {
+        opacity: 1;
+    }
+}
+
+.comment-edit-form textarea {
+    width: 100%;
+    min-height: 72px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 0.8px solid var(--border-primary, var(--border-secondary));
+    border-radius: var(--radius-md, 8px);
+    resize: vertical;
+}
+
+.comment-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
 .comment-body {
     font-size: 14px;
     line-height: 1.55;

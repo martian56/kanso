@@ -243,6 +243,7 @@ CREATE TABLE comments (
     user_id INT UNSIGNED NOT NULL,
     body TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    edited_at DATETIME NULL,
     PRIMARY KEY (id),
     KEY ix_comments_issue (issue_id, created_at),
     CONSTRAINT fk_comments_issue FOREIGN KEY (issue_id) REFERENCES issues (id) ON DELETE CASCADE,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kanso\Controller;
 
+use Kanso\Domain\Comment;
 use Kanso\Domain\Issue;
 use Kanso\Domain\Project;
 use Kanso\Http\HttpException;
@@ -64,6 +65,8 @@ final class IssueController extends Controller
             'children' => $this->app->issues()->children($this->workspaceId(), $issue->id),
             'timeline' => $timeline,
             'parentCandidates' => $issue->childCount === 0 ? $this->app->issues()->parentCandidates($this->workspaceId(), $issue->id) : [],
+            'currentUserId' => $this->user()->id,
+            'editingCommentId' => (int) ($this->request->query('edit_comment') ?? 0),
         ]);
     }
 
@@ -249,6 +252,53 @@ final class IssueController extends Controller
         }
 
         return array_values($columns);
+    }
+
+    public function updateComment(): Response
+    {
+        $issue = $this->findIssue();
+        $comment = $this->findComment($issue);
+
+        if ($comment->userId !== $this->user()->id) {
+            throw HttpException::forbidden('You can only edit your own comments.');
+        }
+
+        $body = trim(str_replace("\r\n", "\n", $this->request->raw('body')));
+        $back = Response::redirect(url('issue/' . $issue->identifier(), ['edit_comment' => (string) $comment->id]) . '#comment-' . $comment->id);
+
+        if ($body === '') {
+            return $this->invalid(['body' => 'A comment cannot be empty. Delete it instead.'], $back);
+        }
+
+        if (mb_strlen($body) > 5000) {
+            return $this->invalid(['body' => 'Comments are limited to 5000 characters.'], $back);
+        }
+
+        if ($body !== $comment->body) {
+            $this->app->comments()->update($issue->id, $comment->id, $body);
+        }
+
+        return $this->success('Comment updated', Response::redirect(url('issue/' . $issue->identifier()) . '#comment-' . $comment->id));
+    }
+
+    public function deleteComment(): Response
+    {
+        $issue = $this->findIssue();
+        $comment = $this->findComment($issue);
+
+        if ($comment->userId !== $this->user()->id && !$this->app->auth()->can('members.manage')) {
+            throw HttpException::forbidden('You can only delete your own comments.');
+        }
+
+        $this->app->comments()->delete($issue->id, $comment->id);
+
+        return $this->success('Comment deleted', Response::redirect(url('issue/' . $issue->identifier()) . '#activity'));
+    }
+
+    private function findComment(Issue $issue): Comment
+    {
+        return $this->app->comments()->find($issue->id, (int) $this->request->param('comment'))
+            ?? throw HttpException::notFound('This comment does not exist or was deleted.');
     }
 
     private function findIssue(): Issue

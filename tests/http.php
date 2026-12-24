@@ -114,6 +114,35 @@ $t->check('the comment is shown on the issue', str_contains($demo->get('issue/' 
 $demo->post('issue/' . $identifier . '/comments', ['body' => 'Docs: https://www.php.net/manual/en/book.pdo.php.'], 'issue/' . $identifier);
 $t->check('links in comments are clickable', str_contains($demo->get('issue/' . $identifier)['body'], '<a href="https://www.php.net/manual/en/book.pdo.php" target="_blank" rel="noopener noreferrer nofollow">'));
 
+$issueHtml = $demo->get('issue/' . $identifier)['body'];
+preg_match('/id="comment-(\d+)"/', $issueHtml, $commentMatch);
+$commentId = $commentMatch[1] ?? '0';
+$commentRoute = 'issue/' . $identifier . '/comment/' . $commentId;
+$demo->post($commentRoute, ['body' => 'First comment, edited ' . $suffix], 'issue/' . $identifier);
+$edited = $demo->get('issue/' . $identifier)['body'];
+$t->check('the author can edit a comment', str_contains($edited, 'First comment, edited ' . $suffix));
+$t->check('an edited comment is marked as edited', str_contains($edited, 'class="comment-edited"'));
+$demo->post($commentRoute, ['body' => '   '], 'issue/' . $identifier);
+$t->check('a comment cannot be emptied by editing', str_contains($demo->get('issue/' . $identifier)['body'], 'First comment, edited ' . $suffix));
+
+$leyla = new Browser($base);
+$leyla->login('leyla@kanso.test', 'KansoTeam2026');
+preg_match_all('~<form[^>]*r=workspace/switch.*?</form>~s', $leyla->get('dashboard')['body'] . $leyla->get('settings')['body'], $switchForms);
+foreach ($switchForms[0] as $form) {
+    if (str_contains($form, 'UFAZ Study Group') && preg_match('/name="workspace_id" value="(\d+)"/', $form, $ws)) {
+        $leyla->post('workspace/switch', ['workspace_id' => $ws[1]], 'settings');
+        break;
+    }
+}
+$t->same('a member cannot edit someone else\'s comment', 403, $leyla->post($commentRoute, ['body' => 'hijacked'], 'issue/' . $identifier)['status']);
+$t->same('a member cannot delete someone else\'s comment', 403, $leyla->post($commentRoute . '/delete', [], 'issue/' . $identifier)['status']);
+$leyla->post('issue/' . $identifier . '/comments', ['body' => 'Leyla was here ' . $suffix], 'issue/' . $identifier);
+preg_match('/id="comment-(\d+)"(?:(?!id="comment-).)*Leyla was here/s', $demo->get('issue/' . $identifier)['body'], $leylaComment);
+$demo->post('issue/' . $identifier . '/comment/' . ($leylaComment[1] ?? '0') . '/delete', [], 'issue/' . $identifier);
+$t->check('an admin can delete a member\'s comment', !str_contains($demo->get('issue/' . $identifier)['body'], 'Leyla was here ' . $suffix));
+$demo->post($commentRoute . '/delete', [], 'issue/' . $identifier);
+$t->check('the author can delete their comment', !str_contains($demo->get('issue/' . $identifier)['body'], 'First comment, edited ' . $suffix));
+
 $csv = $demo->get('issues/export');
 $t->same('the export is served', 200, $csv['status']);
 $t->check('the export is a CSV file', str_starts_with($csv['type'], 'text/csv'));
