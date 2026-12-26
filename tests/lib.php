@@ -69,6 +69,11 @@ final class Browser
         return $this->send('GET', $route, $query);
     }
 
+    public function head(string $route, array $query = []): array
+    {
+        return $this->send('HEAD', $route, $query);
+    }
+
     public function post(string $route, array $fields = [], ?string $tokenFrom = null): array
     {
         if ($tokenFrom !== null && !array_key_exists('_token', $fields)) {
@@ -114,6 +119,10 @@ final class Browser
                 return strlen($line);
             },
         ]);
+
+        if ($method === 'HEAD') {
+            curl_setopt($handle, CURLOPT_NOBODY, true);
+        }
 
         if ($method === 'POST') {
             curl_setopt($handle, CURLOPT_POST, true);

@@ -56,6 +56,7 @@ $t->same('GET and POST on the same path go to different handlers', ['Issues', 's
 $t->same('routes require login by default', 'auth', $router->match($request('GET', 'issue/STU-2'))['access'] ?? null);
 $t->same('the permission is attached to the route', 'issues.create', $router->match($request('POST', 'issues'))['permission'] ?? null);
 $t->same('route parameters are captured', ['issue' => 'STU-2'], $router->match($request('GET', 'issue/STU-2'))['params'] ?? null);
+$t->same('HEAD is answered like GET', ['Issues', 'index'], $router->match($request('HEAD', 'issues'))['handler'] ?? null);
 $t->same('an unknown route does not match', null, $router->match($request('GET', 'nowhere')));
 $t->same('a parameter cannot contain a slash', null, $router->match($request('GET', 'issue/STU-2/extra')));
 $t->same('a parameter rejects quotes and spaces', null, $router->match($request('GET', "issue/STU' OR 1")));
@@ -66,6 +67,13 @@ try {
     $t->check('a GET on a POST-only route is 405', false, 'nothing was thrown');
 } catch (HttpException $exception) {
     $t->same('a GET on a POST-only route is 405', 405, $exception->status());
+}
+
+try {
+    $router->match($request('HEAD', 'logout'));
+    $t->check('a HEAD on a POST-only route is 405', false, 'nothing was thrown');
+} catch (HttpException $exception) {
+    $t->same('a HEAD on a POST-only route is 405', 405, $exception->status());
 }
 
 $t->section('Request');

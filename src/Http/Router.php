@@ -21,13 +21,14 @@ final class Router
     public function match(Request $request): ?array
     {
         $allowed = false;
+        $method = $request->method() === 'HEAD' ? 'GET' : $request->method();
 
         foreach ($this->routes as $route) {
             if (!preg_match($route['regex'], $request->route(), $matches)) {
                 continue;
             }
 
-            if ($route['method'] !== $request->method()) {
+            if ($route['method'] !== $method) {
                 $allowed = true;
                 continue;
             }
