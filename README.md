@@ -202,6 +202,17 @@ The workflow needs three repository secrets:
 
 To deploy by hand instead: `ufazien login`, then `python deploy.py`.
 
+## Releases
+
+Pushing a version tag creates a GitHub release:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The [release workflow](.github/workflows/release.yml) runs the full CI first, then attaches `kanso-v1.0.0.zip` (the app without tests and CI files) and writes the notes from the merged pull requests. Tags with a suffix, like `v1.1.0-rc.1`, are marked as pre-releases.
+
 ## License
 
 [MIT](LICENSE)
