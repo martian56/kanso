@@ -19,6 +19,9 @@ $t->check('the login form has a CSRF token', str_contains($login['body'], 'name=
 $t->check('the dashboard sends guests to the login page', $redirectsTo($guest->get('dashboard'), 'login'));
 $t->check('an issue page sends guests to the login page', $redirectsTo($guest->get('issue/STU-2'), 'login'));
 $t->same('an unknown page is a 404', 404, $guest->get('no-such-page')['status']);
+$head = $guest->head('login');
+$t->same('HEAD on the login page is a 200', 200, $head['status']);
+$t->same('HEAD sends no body', '', $head['body']);
 $t->same('GET on a POST-only route is a 405', 405, $guest->get('logout')['status']);
 $t->same('a POST without a CSRF token is refused', 419, $guest->post('login', ['email' => 'demo@kanso.test', 'password' => 'KansoDemo2026'])['status']);
 $t->same('a POST with a forged CSRF token is refused', 419, $guest->post('login', ['_token' => str_repeat('a', 64), 'email' => 'demo@kanso.test', 'password' => 'KansoDemo2026'])['status']);
